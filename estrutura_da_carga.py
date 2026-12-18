@@ -1,9 +1,7 @@
 import io
 from datetime import datetime
-from sqlalchemy import (
-    create_engine, Integer, String, Text, Boolean,
-    DateTime, ForeignKey, Sequence, func, text
-)
+from typing import Optional
+from sqlalchemy import (create_engine, Integer, String, Text, DateTime, ForeignKey, func, text)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from enviroment import enviroment
 
@@ -20,9 +18,7 @@ DB_CONFIGURACAO = {
     "password": enviroment.get("DB_PASSWORD")
 }
 
-DATABASE_URL = (
-    "postgresql+psycopg2://{user}:{password}@{host}:{port}/{database}".format(**DB_CONFIGURACAO)
-)
+DATABASE_URL = ("postgresql+psycopg2://{user}:{password}@{host}:{port}/{database}".format(**DB_CONFIGURACAO))
 
 engine = create_engine(DATABASE_URL)
 
@@ -34,18 +30,16 @@ class Base(DeclarativeBase):
 class UFCarga(Base):
     __tablename__ = NOME_TABELA_UF
 
-    id_seq = Sequence("tb_uf_id_seq")
-    id: Mapped[int] = mapped_column(Integer, id_seq, server_default=id_seq.next_value())
-    co_uf: Mapped[int] = mapped_column(Integer, primary_key=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    co_uf: Mapped[int] = mapped_column(Integer, unique=True, nullable=False)
     no_uf: Mapped[str] = mapped_column(String(100), nullable=False)
 
 
 class MunicipioCarga(Base):
     __tablename__ = NOME_TABELA_MUNICIPIO
 
-    id_seq = Sequence("tb_municipio_id_seq")
-    id: Mapped[int] = mapped_column(Integer, id_seq, server_default=id_seq.next_value())
-    co_municipio: Mapped[int] = mapped_column(Integer, primary_key=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    co_municipio: Mapped[int] = mapped_column(Integer, unique=True, nullable=False)
     co_uf: Mapped[int] = mapped_column(Integer, ForeignKey("tb_uf.co_uf"), nullable=False)
     no_municipio: Mapped[str] = mapped_column(Text, nullable=False)
 
@@ -77,7 +71,7 @@ class InstituicaoEnsinoCarga(Base):
     is_acessibilidade: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     is_agua_potavel: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     is_esgoto: Mapped[int] = mapped_column(Integer, server_default=text("0"))
-    ativo: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    deleted_at: Mapped[Optional[datetime]] = mapped_column("deleted_at", DateTime, nullable=True)
     created: Mapped[datetime] = mapped_column(DateTime, server_default=func.current_timestamp())
 
 
@@ -85,14 +79,12 @@ class CursoTecnicoCarga(Base):
     __tablename__ = NOME_TABELA_CURSO
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    co_entidade: Mapped[int] = mapped_column(
-        Integer, ForeignKey("tb_instituicao_ensino.co_entidade", ondelete="CASCADE"), nullable=False
-    )
+    co_entidade: Mapped[int] = mapped_column(Integer, ForeignKey("tb_instituicao_ensino.co_entidade"), nullable=False)
     id_area_curso_profissional: Mapped[int] = mapped_column(Integer)
     no_area_curso_profissional: Mapped[str] = mapped_column(String(255))
     co_curso_educ_profissional: Mapped[int] = mapped_column(Integer)
     no_curso_educ_profissional: Mapped[str] = mapped_column(String(255))
-    ativo: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    deleted_at: Mapped[Optional[datetime]] = mapped_column("deleted_at", DateTime, nullable=True)
     created: Mapped[datetime] = mapped_column(DateTime, server_default=func.current_timestamp())
 
 
